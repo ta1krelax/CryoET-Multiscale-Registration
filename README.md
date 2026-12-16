@@ -4,7 +4,7 @@
 
 Qingsong Jiang, Chunying Wang, Shimao Deng and Yanhao Ren
 
-[Two-page summary](docs/Project_Summary.pdf) · [Supplementary information](docs/Supplementary_Information.pdf) · [Full report](docs/Full_Report.pdf) · [Transformation matrices](results/G04_L15_display_transforms_zyx.csv) · [Viewer guide](viewer/README.md)
+[Two-page summary](docs/Project_Summary.pdf) · [Supplementary information](docs/Supplementary_Information.pdf) · [Full report](docs/Full_Report.pdf) · [Transformation matrices](results/G04_L15_display_transforms_zyx.csv) · [Viewer guide](viewer/README.md) · [Team contributions and AI use](#team-contributions-and-ai-use)
 
 Where do 14 independently reconstructed high-magnification fields lie in the same medium-magnification survey? We located 12 fields automatically in TS014. The other two, TS006 and TS008, retain their initial positions as auxiliary markers. We report their scores separately from the comparison of registration methods.
 
@@ -68,8 +68,14 @@ python results/summary.py
 
 The last two rows of the matrix table describe the medium-to-low experiment. Fitting 17 central planes places the survey centre at TS016 section 523.49. Including 39 planes shifts the estimate to section 504.62. We retain both fits to show how the depth estimate depends on the selected slab.
 
+## Team contributions and AI use
+
+**Our team** selected Challenge 1.6, conceived the overall registration approach and built the initial code framework. During early exploration, we manually positioned bounding boxes over candidate regions in the medium-magnification survey using the [annotation viewer](viewer/README.md). These observations guided our decision to match contours across depth before refining the alignment with greyscale intensities.
+
+**OpenAI Codex** worked under our direction to complete the algorithm implementation, run the registration and validation experiments, analyse the results and draft the manuscript and supplementary information. Codex also organised the source code, viewer, figures and result tables and pushed them to this GitHub repository.
+
 ## Data and acknowledgements
 
 N. Juraschko and T. Starborg, Rosalind Franklin Institute, provided the VC001 G04_L15 data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original recordings and reconstructions are available on Zenodo for [high](https://doi.org/10.5281/zenodo.24986409), [medium](https://doi.org/10.5281/zenodo.24981332) and [low](https://doi.org/10.5281/zenodo.24980867) magnifications and the [Warp tilt data](https://doi.org/10.5281/zenodo.24967910). We converted the preview intensities to eight bits and generated the projections, annotations and transformation tables. The repository excludes the original archives.
 
-We used the Rosalind Franklin Institute's [Challenge 1.6 scoring implementation at commit 07daee4](https://github.com/rosalindfranklininstitute/ML4MicroscopyHackathon3/tree/07daee431579a27525445f765c48aade109fe9da). The supplied reconstructions, published methods and starter code predate our work. We conducted the registration experiments on 16 December 2026 with AI assistance for coding, analysis and report preparation.
+We used the Rosalind Franklin Institute's [Challenge 1.6 scoring implementation at commit 07daee4](https://github.com/rosalindfranklininstitute/ML4MicroscopyHackathon3/tree/07daee431579a27525445f765c48aade109fe9da). The supplied reconstructions, published methods and starter code predate our work. The registration experiments took place on 16 December 2026.
