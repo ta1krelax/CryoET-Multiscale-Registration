@@ -1,6 +1,6 @@
 # Reproduce the high-to-medium registration
 
-This directory contains the search and fitting code for the 14 G04_L15 high-magnification fields and the TS014 survey. To check the released transforms without running a new search, see [score replay](../evaluation/README.md). The separate survey-to-low-magnification experiment is outside this driver.
+This directory contains the search and fitting code for the 14 G04_L15 high-magnification fields and the TS014 survey. To check the released transforms without running a new search, see [score replay](../evaluation/README.md). A [separate script](medium_low/README.md) maps the TS014 survey to TS016 at low magnification.
 
 ## Set up the environment
 

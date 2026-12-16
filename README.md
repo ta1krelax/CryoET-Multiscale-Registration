@@ -12,7 +12,7 @@ Where do 14 independently reconstructed high-magnification fields lie in the sam
 
 **[Download the repository ZIP](https://github.com/ta1krelax/CryoET-Multiscale-Registration/archive/refs/heads/main.zip)**, extract it and double-click `viewer/index.html`. Keep the entire `viewer` directory together. The English and Chinese interface runs locally in a browser with built-in `DecompressionStream` support. All 14 high-magnification fields and the TS014 survey are included as 8-bit previews. No Python installation or raw data download is needed to explore them.
 
-中文使用说明：下载并完整解压 ZIP，双击 `viewer/index.html`，点击右上角「中文」切换语言。标注保存在当前浏览器中，可导出 JSON 或 CSV。
+下载并完整解压 ZIP，双击 `viewer/index.html`，点击右上角「中文」切换语言。标注保存在当前浏览器中，可导出 JSON 或 CSV。
 
 [![The manual annotation viewer shows the survey, corresponding medium crop and field TS002](docs/figures/viewer.png)](viewer/README.md)
 
@@ -37,11 +37,19 @@ Try **TS002**. Follow the dark patch near the bottom of both close-ups and the s
 | Two contour passes before refinement | 0.12086 | 502,556 |
 | Two passes with greyscale fitting and final scale selection | 0.14156 | 491,904 |
 
-The two-pass result had the highest mean SSIM. A single contour pass followed by refinement gave the lowest mean absolute difference sum. Across **all 14 displayed positions**, including the two auxiliary markers, mean SSIM was 0.12897 and mean projection SAD was 493,967.
+The two-pass result had the highest mean SSIM. A single contour pass followed by refinement gave the lowest mean projection SAD (sum of absolute differences). Across **all 14 displayed positions**, including the two auxiliary markers, mean SSIM was 0.12897 and mean projection SAD was 493,967.
 
 On 20 tilt views held out from candidate screening, 11 of 12 fits outperformed all four lateral displacements of 8 nm. Only five outperformed both depth displacements of 8 nm. These views contributed to the reconstruction, so the comparison measures consistency. Absolute localisation error remains unknown.
 
 ## Reproduce the analysis
+
+To download just the code and result tables without the preview volumes, use a sparse checkout. Skip this step if you already extracted the ZIP.
+
+```sh
+git clone --depth=1 --filter=blob:none --sparse https://github.com/ta1krelax/CryoET-Multiscale-Registration.git
+cd CryoET-Multiscale-Registration
+git sparse-checkout set src evaluation results
+```
 
 From the repository root, these two commands use only the Python standard library. They validate the stored high-to-medium matrices and reproduce the summary statistics.
 
@@ -54,10 +62,11 @@ python results/summary.py
 | --- | --- |
 | Recompute SSIM and SAD on the original float32 data | [Official scorer replay](evaluation/README.md) |
 | Extract inputs and run high-to-medium registration | [Algorithm and setup](src/README.md) |
+| Repeat the medium-to-low fit with two depth windows | [TS014 to TS016, Section S4](src/medium_low/README.md) |
 | Interpret the matrices, stage scores and tilt checks | [Results and coordinates](results/README.md) |
 | Verify or regenerate the offline preview data | [Preview preparation](viewer/README.md#optional-checks-and-regeneration) |
 
-The results table also includes two TS014-to-TS016 transforms for the medium-to-low comparison in Section S4. The registration command focuses on high-to-medium matching.
+The last two rows of the matrix table describe the medium-to-low experiment. Fitting 17 central planes places the survey centre at TS016 section 523.49. Including 39 planes shifts the estimate to section 504.62. We retain both fits to show how the depth estimate depends on the selected slab.
 
 ## Data and acknowledgements
 
