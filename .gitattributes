@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+viewer/data/* binary linguist-generated=true
+viewer/thumbs.js binary linguist-generated=true
