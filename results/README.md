@@ -27,7 +27,22 @@ TS006 and TS008 have only an `initial` row. Including those positions alongside 
 
 We used SSIM to choose the final lateral scale. Even at fixed centres and angles, a change of 1% of the nominal scale reduced mean SSIM by about 8% (Figure S3). This sensitivity complicates the use of SSIM as a measure of localisation accuracy.
 
+## Reconstructing the comparisons on the project page
+
+[contour_passes.csv](contour_passes.csv) contains two records per accepted field from the original search and scoring runs. Pair rows by `field`. The `passes` column identifies the first search alone (1) or the first search followed by the finer scale search (2).
+
+- `section_TS014` is the selected zero-based depth. `contour_scale` and `final_scale` are multiples of the nominal lateral ratio (1.1/4). Depth stays fixed during refinement.
+- `centre_kappa`, `sectors_passed` and `screening_ncc` describe the selected contour match before refinement. They give the central overlap corrected for chance, the number of passing peripheral sectors out of four and the mean normalised cross-correlation over the 21 screening views.
+- The `contour_`, `greyscale_` and `final_` score columns give SSIM and projection SAD before greyscale fitting, after fitting and after the final scale selection. The paired final scores correspond to `single` and `final` in [scores.csv](scores.csv).
+- The columns ending in `18_28`, `29_38` and `39_49` give the final scores and counts of fully zero-padded planes for each scoring slab. Those ranges refer to high-magnification sections, inclusive.
+
+The [field comparison](../docs/figures/field-comparison.svg) plots two-pass SSIM minus one-pass SSIM before rounding. The 4.7% gain is the ratio of the two group means minus one. Field 004's share of the net gain divides its SSIM change by the sum of all 12 signed changes.
+
+[scale_sensitivity.csv](scale_sensitivity.csv) contains 11 samples per field from the final scale search. An `offset_pct_nominal` of +1 adds 0.01 to the fitted scale factor while holding the centre and angle fixed. For example, TS004 moves from 1.0368 to 1.0468 times nominal. In the [scale plot](../docs/figures/scale-sensitivity.svg), each thin line divides a field's SSIM by its value at zero offset. The dark line divides the group mean at each offset by the group mean at zero. Both are shown as percentages.
+
 ## How well did the tilt images constrain depth?
+
+[tilt_by_angle.csv](tilt_by_angle.csv) contains one row per field and reserved angle. Each row compares the fitted position and six displacements with the same measured image. The near-zero column on the project page uses the 12 rows at +0.98°. The full comparison uses all 240 rows, giving each angle and each field equal weight. Average the four x and y shifts for the lateral result and the two z shifts for the axial result.
 
 [tilt_checks.csv](tilt_checks.csv) gives the mean normalised cross-correlation over 20 tilt views withheld from candidate screening. We shifted each fit by 8 nm (two TS014 voxels) in either direction along each axis, holding all other parameters fixed. Eleven of 12 fits gave higher correlations than all four lateral shifts. Only five exceeded both axial shifts. Near zero tilt, movement along the beam barely changes where a feature appears on the detector. The tilt images also contributed to the reconstruction, so this comparison cannot establish absolute localisation error.
 

@@ -1,7 +1,7 @@
 # Multiscale Registration of Cryo-Electron Tomograms
 
 Qingsong Jiang, Chunying Wang, Shimao Deng and Yanhao Ren<br>
-Machine Learning for Microscopy Hackathon 3 · Challenge 1.6
+2026 Hackathon Microscopy
 
 [Project video](docs/Project_Video.mp4) · [Summary](docs/Project_Summary.pdf) · [Full report](docs/Full_Report.pdf) · [Supplementary information](docs/Supplementary_Information.pdf)
 
@@ -30,31 +30,55 @@ Follow the curved lines at the lower left and either view looks plausible. The s
 
 In [cryo-electron tomography](https://doi.org/10.1083/jcb.201304193), we combine images taken at different tilt angles to reconstruct a frozen specimen in 3D. The resulting volume is called a tomogram. At high magnification we can trace individual membranes, but we lose sight of the surrounding cell.
 
-Each of the 14 close-ups in the G04_L15 dataset is just 0.61 µm across. To see where they sit in the cell, we first had to place them in a wider tomogram, TS014, which spans 4.49 µm. We could then locate TS014 in the low-magnification survey, TS016.
+Each of the 14 close-ups in G04_L15 spans **0.61 µm**. We wanted to follow a feature like the ring from one of these close-ups into a **4.49 µm** field of view (TS014) and finally into the **14.06 µm** survey (TS016).
 
-We used [3D cross-correlation](src/float_search.py) to find regions with similar patterns of light and dark. That narrowed the search, but a membrane can run through several of the 150 sections in TS014, tracing a similar arc in each.
+| Tomogram | Grid (x × y × z) | Voxel size |
+| --- | ---: | ---: |
+| Each high-magnification field | 552 × 552 × 68 | 1.1 nm |
+| TS014, medium magnification | 1,122 × 1,122 × 150 | 4 nm |
+| TS016, low magnification | 1,004 × 1,004 × 982 | 14 nm |
+
+To compare the close-ups with TS014, we sampled both on an 8 nm grid. [3D normalised cross-correlation](src/float_search.py) located regions with similar patterns of light and dark. We refined the position and angle on a 4 nm grid. Picking a depth was harder because the same membrane can trace a similar arc through several of the 150 sections in TS014.
 
 ## Why we passed over section 27
 
 We ranked the sections by how closely their contours matched the outlines at the centre of the close-up. For each candidate, we held the alignment fixed and checked the features above, below and on either side. At least three of those four regions had to match. We also checked nearby sections and 21 tilt images.
 
-For field 004, **section 27 matched the centre better than section 20**. Yet only two of the four surrounding regions lined up in section 27. Section 20 passed with three.
+In field 004, the central contours matched better in section 27 than in section 20. Their overlap scores, corrected for chance, were **0.191 and 0.180** respectively. But only two surrounding regions lined up in section 27. Section 20 passed with three.
 
-The mismatch at the edges gave us a reason to revisit the scale. Our starting scale came from the voxel sizes of the two scans, 1.1 nm in field 004 and 4 nm in TS014. Enlarging the close-up by 4% leaves the centre fixed but shifts a feature 250 nm away by 10 nm.
+The mismatch at the edges gave us a reason to revisit the scale. Our starting point was the voxel size ratio, 1.1/4 = 0.275. Enlarging the close-up by 4% leaves the centre fixed but shifts a feature 250 nm away by 10 nm.
 
-The first contour search jumped straight from 1.00× to 1.10× the nominal scale. In a [second pass](src/contours.py), we tested the scales in between at intervals of 0.01×. At **1.04×**, all four regions lined up in section 27.
+The first contour search jumped straight from 1.00× to 1.10× the nominal scale. In a [second pass](src/contours.py), we tested the scales in between at intervals of 0.01×. At **1.04×**, the central overlap score for section 27 rose to **0.272** and all four regions lined up.
 
 [![Contour overlap for field 004 at sections 27 and 20 at nominal scale, then at section 27 with the high-magnification mask enlarged by 4%](docs/figures/field004.png)](docs/Supplementary_Information.pdf)
 
 *Dark pixels mark overlapping contours. Dashed edges mark failed checks. In the middle panel the ring is mostly orange. In the right panel it turns dark as the two outlines coincide.*
 
-Why make this adjustment so early? Our [final refinement](src/refine.py) could shift, rotate and resize the image, but it held depth fixed. Both fits ended up at almost the same scale, 1.0374× and 1.0368×. By then, the first fit was already committed to section 20.
+<details>
+<summary>How a candidate passed the checks</summary>
 
-## Beyond field 004
+We averaged high-magnification sections 31–36 to extract the central contours. For each TS014 section we tested a 33 × 33 grid of offsets at 16 scales from 0.50× to 2.00×. The finer search covered the interval between the two highest-ranked distinct scales. Both passes used the [same acceptance criteria](src/contours.py).
 
-**Twelve of the 14 fields passed the automated checks** without hand-labelled landmarks or a trained registration model. We compared four ways of placing those same 12 fields, using the challenge organisers’ [scoring routine](evaluation/README.md).
+| Check | Requirement |
+| --- | --- |
+| Central contour | Chance-corrected overlap κ ≥ 0.14 |
+| Surrounding features | At least 3 of 4 sectors with κ > 0.05 |
+| Nearby sections at offsets ±2 and ±4 | κ > 0.06 in at least half the available sections, with at least 2 passing |
+| 21 tilt views | Mean normalised correlation ≥ 0.05 and at least 4 views ≥ 0.10 |
 
-Higher structural similarity (SSIM) means the local patterns agree more closely. A lower sum of absolute differences (SAD) means the pixel intensities are closer. We used SSIM to choose the final scale, so the score alone cannot tell us the position error in nanometres.
+Each passing sector and nearby section also had to exceed the 95th percentile of comparisons at displaced positions. [Section S1](docs/Supplementary_Information.pdf) describes the controls. The [paired records](results/contour_passes.csv) give the selected section, scale and screening results for each field.
+
+</details>
+
+The two fits eventually reached almost identical scales, 1.0374× and 1.0368×. Why did they still end up **28 nm apart**? Our [greyscale refinement](src/refine.py) could shift, rotate and resize the image in the plane, but it held depth fixed. By the time refinement began, the two searches had already picked different sections.
+
+## Did the rest of the image agree?
+
+The [challenge scorer](evaluation/README.md) compares three projections spanning high-magnification sections 18–28, 29–38 and 39–49. Each contributes equally. Higher structural similarity (SSIM) means closer agreement in local patterns. A lower sum of absolute differences (SAD) means closer agreement in pixel intensities.
+
+For field 004, **SSIM rose by 54% and SAD fell by 3.9%** from one pass to two. Both measures improved in all three projections, and both fits covered every scored section.
+
+**Twelve of the 14 fields passed the automated checks** without hand-labelled landmarks or a trained registration model. Fields 006 and 008 remained unresolved. We evaluated all four methods on the same 12 fields using the supplied float32 IsoNet reconstructions.
 
 | Method | Field 004 SSIM ↑ | Mean SSIM ↑ | Mean SAD ↓ |
 | --- | ---: | ---: | ---: |
@@ -63,23 +87,102 @@ Higher structural similarity (SSIM) means the local patterns agree more closely.
 | One contour pass, then refinement | 0.09406 | 0.13520 | **483,819** |
 | Two contour passes, then refinement | **0.14481** | **0.14156** | 491,904 |
 
-Refining the initial position directly gave a slightly higher mean SSIM than a single contour pass. The **two-pass search** improved mean SSIM by **4.7% over one pass** and **3.4% over direct refinement**.
+Direct refinement already raised mean SSIM from 0.08245 to 0.13695. One contour pass fell slightly short of that baseline. **Two passes improved mean SSIM by 3.4% over direct refinement and 4.7% over one pass.**
 
-The benefit was concentrated in [four fields](results/scores.csv). In field 004 alone, SSIM rose **54%** from one pass to two, accounting for two-thirds of the net gain. The second pass also increased mean SAD by 1.7%, mainly because of [fields 005 and 007](results/README.md#how-scale-affected-depth-selection).
+Could fitting the scale to the score explain that gain? **Before we optimised scale for SSIM**, greyscale fitting had already brought the one-pass mean to 0.13484 and the two-pass mean to 0.14136. The last scale adjustment added just 0.00020 to the two-pass mean.
 
-## Where the map is most reliable
+<details>
+<summary>Compare the two searches at each stage of refinement</summary>
+
+| Stage | One pass SSIM | Two passes SSIM | One pass SAD | Two passes SAD |
+| --- | ---: | ---: | ---: | ---: |
+| Contours alone | 0.07729 | 0.12086 | 510,265 | 502,556 |
+| After greyscale fitting | 0.13484 | 0.14136 | 482,939 | 491,887 |
+| After final scale selection | 0.13520 | 0.14156 | 483,819 | 491,904 |
+
+These are means from [24 search records](results/contour_passes.csv), two per field. The [data guide](results/README.md#reconstructing-the-comparisons-on-the-project-page) explains how to reproduce each comparison. [Table S1](docs/Supplementary_Information.pdf) gives the original stage means.
+
+Including the two unverified starting positions alongside the 12 final fits gives descriptive means of 0.12897 SSIM and 493,967 SAD for all 14 positions on the map.
+
+</details>
+
+## Which fields benefited?
+
+The second pass changed the selected depth in **7 of 12 fields**. SSIM rose in four of those seven and fell in three. In the five fields that stayed at the same depth, the largest absolute change in SSIM was just 0.00021.
+
+[![Paired SSIM and depth for 12 fields. Four improved, six declined and two were unchanged. The largest gain was in field 004 and the largest loss in 005.](docs/figures/field-comparison.svg)](results/contour_passes.csv)
+
+*Across all 12 fields, SSIM rose in four, fell in six and stayed the same in two. The mean change was +0.00636. The median was effectively zero. We calculated differences before rounding.*
+
+Field 004 accounted for **two-thirds of the net gain**. Field 005 went the other way. Its centre moved from section 3 to 8, and SSIM fell from 0.11503 to 0.09831. Across all 12 fields, mean SAD increased by **1.7%**, mainly because of fields 005 and 007.
+
+<details>
+<summary>Why did field 007 show better structural agreement but larger intensity differences?</summary>
+
+The centre moved from section 2 to 11. In the first projection, nine of the eleven planes had fallen outside TS014 and were filled with zeros. The second fit brought all eleven into view.
+
+| High-magnification sections | SSIM, one → two passes | SAD, one → two passes |
+| --- | ---: | ---: |
+| 18–28 | 0.09186 → 0.11404 | 350,226 → 594,973 |
+| 29–38 | 0.07634 → 0.11055 | 557,745 → 534,191 |
+| 39–49 | 0.08006 → 0.11998 | 571,811 → 566,690 |
+
+Only the first projection had a larger SAD. Both coverage and position changed, so we cannot isolate the effect of replacing zeros with image data. [Figure S8](docs/Supplementary_Information.pdf) shows the corresponding images.
+
+</details>
+
+## How much does the score tell us about position?
+
+We kept every centre and angle fixed and varied only the lateral scale. A change of 1% of the nominal ratio shifts the sampling point at the middle of a field edge by **3.03 nm**. Reducing the fitted scale by that amount lowered mean SSIM by **7.79%**. Increasing it lowered mean SSIM by **8.44%**. The score changed even though every centre stayed put.
+
+[![Scale sensitivity for the 12 fits. At offsets of minus and plus one percent of nominal scale, the mean score retained 92.21% and 91.56% of its fitted value.](docs/figures/scale-sensitivity.svg)](results/scale_sensitivity.csv)
+
+*Each thin line follows one field. The dark line divides the mean SSIM at each offset by the mean at the fitted scales. [Figure S3](docs/Supplementary_Information.pdf) shows the same test.*
+
+Could the recorded images distinguish nearby positions? We moved each fit by **8 nm** along one axis at a time and compared the predicted projections with the 20 tilt images withheld from screening. Near zero tilt, moving a feature along the electron beam barely changes its position on the detector.
+
+| Mean normalised correlation across 12 fields | Near zero tilt (+0.98°) | All 20 reserved views |
+| --- | ---: | ---: |
+| Fitted position | 0.3762 | 0.1696 |
+| Shifted sideways (±x, ±y) | 0.1342 | 0.0790 |
+| Shifted in depth (±z) | 0.3761 | 0.1510 |
+
+The [table](results/tilt_by_angle.csv) averages the four lateral or two axial shifts. Looking at the 20-view means for each direction separately, [11 of 12 fits](results/tilt_checks.csv) had higher correlation than all four lateral shifts. Only **5 of 12** exceeded both axial shifts. All 41 views contributed to reconstruction, so these checks measure consistency with the recorded images.
+
+## From the close-ups to the survey
 
 [![Map of the fourteen fields in TS014 with field 004 left of centre and field 001 enlarged at right](docs/figures/TS014.png)](docs/Project_Summary.pdf)
 
-*Field 004 lies just left of centre. The orange box marks field 001, shown at both magnifications on the right. Fields 006 and 008 failed the checks and appear only at their estimated starting positions.*
+*Field 004 lies just left of centre. The orange box marks field 001, shown at both magnifications on the right. Fields 006 and 008 appear only at their estimated starting positions.*
 
-Would the microscope images look different if we moved a field by 8 nm? We shifted each fit in both directions along each axis and compared the projections with [20 tilt images withheld from screening](results/tilt_checks.csv). In 11 of 12 fields, the original fit gave a higher correlation than all four sideways shifts. Only five did better than both shifts in depth. Near zero tilt, moving a feature along the electron beam barely changes where it appears on the detector.
+The same uncertainty in depth appeared when we used TS014 as a template to [locate it in TS016](src/medium_low/README.md). Fitting 17 central planes put the centre at section 523.49. Widening the window to 39 planes put it at 504.62. The estimates differed by **5.6 nm laterally** and **264 nm in depth**.
 
-We saw the same pattern when we used TS014 as a template to [locate it in the wider survey, TS016](src/medium_low/README.md). Widening the fitting window from 17 to 39 planes moved the estimated centre just 5.6 nm sideways but 264 nm in depth. We kept both estimates in the [transformation table](results/G04_L15_display_transforms_zyx.csv).
+<table>
+  <thead>
+    <tr>
+      <th width="33.33%">TS014</th>
+      <th width="33.33%">TS016 · 17 planes</th>
+      <th width="33.33%">TS016 · 39 planes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><img src="docs/figures/TS014-reference.jpg" alt="Mean projection of TS014 sections 15–36 with curved outlines on the right"></td>
+      <td><img src="docs/figures/TS016-central.jpg" alt="Corresponding region in TS016 after fitting the central 17 planes"></td>
+      <td><img src="docs/figures/TS016-broad.jpg" alt="Corresponding region in TS016 after fitting 39 planes, with the curved outlines visible on the right"></td>
+    </tr>
+  </tbody>
+</table>
+
+*The curved outlines on the right of TS014 are easier to follow in the 39-plane fit. These images show TS014 sections 15–36 and the corresponding TS016 regions. The challenge scorer samples a different part of the volume, sections 59–90.*
+
+The 17-plane fit scored higher on those central sections (SSIM **0.476 vs 0.382**). But when we held the lateral alignment fixed and followed fine detail through 37 planes, the average correlation favoured section 505 over section 523 (**0.175 vs 0.090**). We retained [both transforms](results/G04_L15_display_transforms_zyx.csv) because the two tests favoured different depths. [Section S4](docs/Supplementary_Information.pdf) describes the comparison.
 
 ## What we learned
 
-For field 004, the crucial step was to check the scale **while we could still change the depth**. That brought the ring and its surroundings into agreement at section 27. Across the 12 accepted fields, the two-pass search gave the closest average match in structure. We can now follow a point from a close-up into the wider survey, with more confidence in its lateral position than its depth. The tilt images also contributed to the reconstruction, so measuring the error in each direction will require independent landmarks.
+The ring in field 004 explains why it pays to check scale **while we can still change the depth**. A 4% adjustment brought all four surrounding regions into agreement at section 27. Across the 12 fields, that second search raised average structural similarity, though the gains came from just four fields.
+
+We can now trace each of those 12 close-ups into the wider survey. The tilt measurements give us more confidence in where those features sit across the cell than in how deep they lie. Independent landmarks at several depths would let us measure both errors in nanometres.
 
 ---
 
@@ -109,7 +212,7 @@ cd CryoET-Multiscale-Registration
 git sparse-checkout set src evaluation results
 ```
 
-From the repository root, use the Python standard library to check the stored matrices and reproduce the summary statistics.
+From the repository root, use the Python standard library to check the stored matrices and reproduce the stage means and displacement counts.
 
 ```sh
 python evaluation/replay.py --check
