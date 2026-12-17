@@ -4,6 +4,8 @@
 
 Qingsong Jiang, Chunying Wang, Shimao Deng and Yanhao Ren
 
+**[Two-minute video](docs/Project_Video.mp4)** · English narration and captions · [Download MP4 (74 MB)](https://raw.githubusercontent.com/ta1krelax/CryoET-Multiscale-Registration/main/docs/Project_Video.mp4)
+
 [Two-page summary](docs/Project_Summary.pdf) · [Supplementary information](docs/Supplementary_Information.pdf) · [Full report](docs/Full_Report.pdf) · [Transformation matrices](results/G04_L15_display_transforms_zyx.csv) · [Viewer guide](viewer/README.md) · [Team contributions and AI use](#team-contributions-and-ai-use)
 
 A transmission electron microscope forms an image from electrons that pass through a thin specimen. It can reveal the membranes that surround vesicles inside a cell. In cryo-electron microscopy, rapid cooling turns water into [vitreous ice](https://doi.org/10.1017/S0033583500004297) before crystals can form. This preserves the arrangement of cellular structures in their hydrated state.
