@@ -139,7 +139,9 @@ We kept every centre and angle fixed and varied only the lateral scale. A change
 
 *Each thin line follows one field. The dark line divides the mean SSIM at each offset by the mean at the fitted scales. [Figure S3](docs/Supplementary_Information.pdf) shows the same test.*
 
-Could the recorded images distinguish nearby positions? We moved each fit by **8 nm** along one axis at a time and compared the predicted projections with the 20 tilt images withheld from screening. Near zero tilt, moving a feature along the electron beam barely changes its position on the detector.
+That 3.03 nm displacement at the edge amounts to just **0.76 pixels on the TS014 grid**. When the signal-to-noise ratio is low, a drop in SSIM can be hard to interpret. Is the ring in field 004 less distinct, or does it fall on different pixels because of a small shift or a mismatch in scale?
+
+To see whether the recorded images could distinguish nearby positions, we moved each fit by **8 nm** along one axis at a time. We compared the predicted projections with the 20 tilt images withheld from screening. Near zero tilt, moving a feature along the electron beam barely changes its position on the detector.
 
 | Mean normalised correlation across 12 fields | Near zero tilt (+0.98°) | All 20 reserved views |
 | --- | ---: | ---: |
@@ -182,7 +184,13 @@ The 17-plane fit scored higher on those central sections (SSIM **0.476 vs 0.382*
 
 The ring in field 004 explains why it pays to check scale **while we can still change the depth**. A 4% adjustment brought all four surrounding regions into agreement at section 27. Across the 12 fields, that second search raised average structural similarity, though the gains came from just four fields.
 
-We can now trace each of those 12 close-ups into the wider survey. The tilt measurements give us more confidence in where those features sit across the cell than in how deep they lie. Independent landmarks at several depths would let us measure both errors in nanometres.
+We can now trace each of those 12 close-ups into the wider survey. The tilt measurements give us more confidence in where those features sit across the cell than in how deep they lie.
+
+**For noisy reconstructions, we recommend against ranking methods by SSIM alone.** We would compute SSIM over the same region of overlap and report how sensitive the score is to small, known pixel shifts and scale changes. Where independent landmarks are available, we would also report lateral and depth errors separately in nanometres.
+
+> **A note from @ta1krelax**
+>
+> I’m currently working on **4π spherical CT reconstruction**. In the paper, I plan to discuss how to distinguish small alignment errors from genuine differences in reconstruction quality. You’re welcome to [follow my work on GitHub](https://github.com/ta1krelax).
 
 ---
 
