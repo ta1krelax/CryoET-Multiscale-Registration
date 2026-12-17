@@ -7,9 +7,22 @@ Machine Learning for Microscopy Hackathon 3 · Challenge 1.6
 
 The two views on the right show the same patch of a frozen cell, just 28 nm apart in depth. **Which one best matches the close-up on the left?**
 
-| Field 004 | Section 20 | Section 27 |
-| :---: | :---: | :---: |
-| ![High-magnification view of field 004 with a dark ring near the lower right](docs/figures/field004-high.jpg) | ![Projection centred on section 20, where the ring is hard to distinguish](docs/figures/field004-z20.jpg) | ![Projection centred on section 27, where the ring is visible again](docs/figures/field004-z27.jpg) |
+<table>
+  <thead>
+    <tr>
+      <th width="33.33%">Field 004</th>
+      <th width="33.33%">Section 20</th>
+      <th width="33.33%">Section 27</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><img src="docs/figures/field004-high.jpg" alt="High-magnification view of field 004 with a dark ring near the lower right"></td>
+      <td><img src="docs/figures/field004-z20.jpg" alt="Projection centred on section 20, where the ring is hard to distinguish"></td>
+      <td><img src="docs/figures/field004-z27.jpg" alt="Projection centred on section 27, where the ring is visible again"></td>
+    </tr>
+  </tbody>
+</table>
 
 Follow the curved lines at the lower left and either view looks plausible. The small ring near the lower right is easier to see in section 27. Yet our first contour search picked **section 20**.
 
