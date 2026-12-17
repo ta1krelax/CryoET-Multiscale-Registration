@@ -5,6 +5,104 @@ Qingsong Jiang, Chunying Wang, Shimao Deng and Yanhao Ren<br>
 
 [Project video](docs/Project_Video.mp4) · [Summary](docs/Project_Summary.pdf) · [Full report](docs/Full_Report.pdf) · [Supplementary information](docs/Supplementary_Information.pdf)
 
+## Where do these 14 close-ups belong?
+
+Look at the short row of dark particles near the top of the right-hand image. Can you find it in the survey on the left?
+
+<table>
+  <thead>
+    <tr>
+      <th width="50%">Low magnification · TS016 · 14.06 µm across</th>
+      <th width="50%">Medium magnification · TS014 · 4.49 µm across</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><img src="docs/figures/challenge/TS016.png" alt="Survey of the frozen specimen with a short row of dark particles just below the centre"></td>
+      <td><img src="docs/figures/challenge/TS014.png" alt="The same row near the upper edge of the medium-magnification image, with a larger particle at its right end"></td>
+    </tr>
+  </tbody>
+</table>
+
+Just below the centre of the survey, the same row slopes gently upwards to the right and ends in a large particle. It spans about **1.1 µm**, nearly twice the width of a high-magnification image.
+
+The 14 close-ups below were recorded separately. Each covers roughly **152 × 152 pixels** in TS014. Try placing TS010 using the curve on its left edge. Several membranes in TS014 follow much the same arc.
+
+<table>
+  <tbody>
+    <tr>
+      <td width="25%" align="center"><strong>TS001</strong><br><img src="docs/figures/challenge/TS001.jpg" alt="A dark curved outline in the upper left"></td>
+      <td width="25%" align="center"><strong>TS002</strong><br><img src="docs/figures/challenge/TS002.jpg" alt="A small circle above a dark patch in the lower half"></td>
+      <td width="25%" align="center"><strong>TS003</strong><br><img src="docs/figures/challenge/TS003.jpg" alt="Oblique edges near the upper right"></td>
+      <td width="25%" align="center"><strong>TS004</strong><br><img src="docs/figures/challenge/TS004.jpg" alt="A ring at the lower right and curved lines at the lower left"></td>
+    </tr>
+    <tr>
+      <td width="25%" align="center"><strong>TS005</strong><br><img src="docs/figures/challenge/TS005.jpg" alt="Faint outlines scattered across the field"></td>
+      <td width="25%" align="center"><strong>TS006</strong><br><img src="docs/figures/challenge/TS006.jpg" alt="A faint rounded patch near the bottom"></td>
+      <td width="25%" align="center"><strong>TS007</strong><br><img src="docs/figures/challenge/TS007.jpg" alt="Fine grain with few distinct edges"></td>
+      <td width="25%" align="center"><strong>TS008</strong><br><img src="docs/figures/challenge/TS008.jpg" alt="Thin dark specks against a grainy background"></td>
+    </tr>
+    <tr>
+      <td width="25%" align="center"><strong>TS009</strong><br><img src="docs/figures/challenge/TS009.jpg" alt="A small loop below the centre"></td>
+      <td width="25%" align="center"><strong>TS010</strong><br><img src="docs/figures/challenge/TS010.jpg" alt="A broad curve at the left and a smaller ring near the bottom"></td>
+      <td width="25%" align="center"><strong>TS011</strong><br><img src="docs/figures/challenge/TS011.jpg" alt="An arc on the left and parallel lines near the centre"></td>
+      <td width="25%" align="center"><strong>TS012</strong><br><img src="docs/figures/challenge/TS012.jpg" alt="Several small round outlines"></td>
+    </tr>
+    <tr>
+      <td width="25%" align="center"><strong>TS013</strong><br><img src="docs/figures/challenge/TS013.jpg" alt="Diagonal outlines crossing the field"></td>
+      <td width="25%" align="center"><strong>TS015</strong><br><img src="docs/figures/challenge/TS015.jpg" alt="A dark diagonal feature near the bottom edge"></td>
+      <td colspan="2">Each field is <strong>607 nm</strong> across. The scale bars mark 100 nm. TS014 is the medium-magnification view above.</td>
+    </tr>
+  </tbody>
+</table>
+
+*Mean projections from G04_L15. The survey and medium view cover the depth range of TS014 sections 15–36. The [high-magnification views](docs/Supplementary_Information.pdf) average sections 23–44 of each volume. Contrast is adjusted separately for each image.*
+
+## Challenge 1.6
+
+*From the 2026 Microscopy Hackathon booklet, p. 8.*
+
+> **Multiscale Registration for Electron Tomograms**
+>
+> Michele Darrow, Mark Basham, Angus Kirkland, Rosalind Franklin Institute
+>
+> **Challenge**
+>
+> It is possible to collect tilt series at different magnification levels sequentially as a way to provide low resolution, large field of view context followed by high resolution, narrow field of view data for subsequent sub-tomogram averaging. These tilt series are then reconstructed into multiple volumetric datasets which overlap. Alignment of these multiresolution datasets at both the raw micrograph stage, as well as at the resulting tomographic stages is the aim of this project, alongside the quantification of quality of the output.
+>
+> **Input**
+>
+> Electron microscopy images and reconstructed tomograms acquired at different magnifications.
+>
+> **Expected output**
+>
+> - Automated registration of multiscale datasets.
+> - Aligned 2D images and/or 3D volumes.
+> - Quantitative assessment of registration accuracy and reliability.
+
+<details>
+<summary>Starter notebook and dataset from the original brief</summary>
+
+> **Starter notebook**
+>
+> An initial Jupyter notebook has been developed. It has basic functions for inputting image stacks from MRC files, reading the voxel size, and MDOC metadata. The notebook contains a function called 'check_correlations_3d' for checking the correlation. It does this by taking the inverse of the transform provided and applying that to the lower magnification volume. It then sums the central 30 frames of the higher magnification volumes and the transformed lower magnification volume, creating three 2D images of 10 frames, which are then pairwise compared by taking the mean structural similarity. A structural similarity score is given per high magnification volume, as well as an overall average. The ‘align’ function provides the transforms for assessment and is incomplete.
+>
+> **Dataset**
+>
+> - 3D cryoET tomograms at 3 different magnifications are provided.
+> - There is 1 low mag reconstruction, 1 medium mag reconstruction and 14 high mag reconstructions. The high mag data can be co-registered with the medium mag and the medium mag can be co-registered with the low mag. The priority is co-registration of the high and medium mag data.
+> - Each reconstruction has been completed 2x, once with a standard back-projection approach (WARP) and once with an AI-assisted missing-wedge filling reconstruction approach (IsoNet). Feel free to work with either.
+
+The brief describes 30 central frames. The [released scoring code](https://github.com/rosalindfranklininstitute/ML4MicroscopyHackathon3/blob/07daee431579a27525445f765c48aade109fe9da/src/hackathon_alignment/utils.py#L39-L49) groups 32 frames into sets of 11, 10 and 11. We used those groups to [compute SSIM and SAD](evaluation/README.md).
+
+</details>
+
+## How deep is field 004?
+
+In [cryo-electron tomography](https://doi.org/10.1083/jcb.201304193), we combine images taken at different tilt angles to reconstruct a frozen specimen in 3D. The resulting volume is called a tomogram. Our first task was to locate each of the 14 high-magnification tomograms within TS014 and judge how much we could trust each match.
+
+Each close-up spans about **75 nm in depth**, equivalent to just **19 of the 150 sections** in TS014. Once we had located field 004 in the plane, we still had to work out which sections it covered.
+
 The two views on the right show the same patch of a frozen cell, just 28 nm apart in depth. **Which one best matches the close-up on the left?**
 
 <table>
@@ -28,9 +126,7 @@ Follow the curved lines at the lower left and either view looks plausible. The s
 
 ## Finding the same place at three magnifications
 
-In [cryo-electron tomography](https://doi.org/10.1083/jcb.201304193), we combine images taken at different tilt angles to reconstruct a frozen specimen in 3D. The resulting volume is called a tomogram. At high magnification we can trace individual membranes, but we lose sight of the surrounding cell.
-
-Each of the 14 close-ups in G04_L15 spans **0.61 µm**. We wanted to follow a feature like the ring from one of these close-ups into a **4.49 µm** field of view (TS014) and finally into the **14.06 µm** survey (TS016).
+To trace that ring back to the survey, we first had to locate field 004 in TS014, then place TS014 in TS016. The distance between neighbouring pixels changes at each step.
 
 | Tomogram | Grid (x × y × z) | Voxel size |
 | --- | ---: | ---: |
